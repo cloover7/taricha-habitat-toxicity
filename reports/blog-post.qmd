@@ -1,0 +1,103 @@
+---
+title: Do Toxic Newts Mean a Toxic Environment?
+author: Erin Yang
+format:
+  html:
+      toc: true
+      toc-depth: 3
+      code-fold: true
+      code-summary: "Show code"
+      message: false
+      warning: false
+      output: true
+---
+
+Pacific newts bear a deadly toxin called tetrodotoxin. In this study we aim to see if there is a relationship between newt population and presence of tetrodotoxin in their breeding pond. 
+
+![California newt. Source: UC Botanical Garden at Berkeley](https://i.ytimg.com/vi/uH8je18twik/mqdefault.jpg)
+
+# Background
+
+_Taricha_ newts, or Pacific newts, are a genus of 4 very similar species that possess an extremely deadly chemical defense --- tetrodotoxin (TTX), which can be up to 1000x stronger than cyanide! They are found throughout the state of California, with the most common species being the _Taricha torosa_, or California newt, and the _Taricha granulosa_, or Rough-skinned newt. The Rough-skinned newt can also be found in Oregon and parts of British Columbia, Canada!
+
+::: {.callout-note}
+## Fun Fact
+You can touch, but don't eat! The tetrodotoxin molecule is too large to pass through the skin barrier so touching the newts will not cause harm. But make sure to wash your hands afterwards and don't lick your fingers! 
+:::
+
+Every year, these newts gain aquatic adaptations in the form of smoother skin and wider tails and migrate to freshwater ponds and streams to breed between December and May. Newt egg masses are provisioned with TTX by their mothers, so all Taricha life stages possess TTX to different degrees. After hatching, the newt larvae decrease in toxicity and maintain a stable TTX level until metamorphosis (Gall et al. 2011). TTX concentration also varies greatly between adult newts, though determining factors are yet to be known.
+
+If TTX is detected in the habitat of these newts, it could have major implications for the ecology of that pond or stream. Taricha torosa larvae smell TTX to avoid cannibalism from nearby, more toxic adults (Zimmer et al. 2006). Organisms such as macroinvertebrates and invasive crayfish can also detect and react negatively to TTX, which may influence their choice of habitat (Bucciarelli and Kats 2015; Bucciarelli et al. 2023). More research is needed to characterize the full extent of how TTX in the environment affects sympatric species.
+
+This study focuses on one breeding site that has both California and Rough-skinned newts: the Japanese Pool at the UC Botanical Garden at Berkeley. It is a man-made pond with a controlled inflow and outflow of water, the inflow source being dechloraminated East Bay Municipal District water. This study also uses the nearby and newt-less Redwood Grove Pond as a secondary control to account for bacteria.
+
+# Hypotheses
+
+A positive relationship between the presence of newts and presence of toxin in their environment would support the hypothesis that the newts are leaching this toxin from their skin into the water. Alternatively, 
+some species of bacteria can also produce and/or sequester TTX so these may be the cause behind any fluctuations in TTX levels we may see.
+
+![Directed Acyclic Graph](../dag.png)
+
+In our directed acyclical graph (DAG), we have our independent variable, newts, and our dependent variable, TTX presence. The number of newts is also affected by what pond quadrant is being observed, a proxy for the structure of the habitat. There is a potential confounder in which life stages of newts are present. Since _Taricha_ newts are cannibalistic, an increased presence of larvae and egg masses would be associated with an increased presence of adult newts. The life stages will affect the presence of toxin in the pond because larvae and egg masses themselves bear the toxin as well, making life stages a confounder to include in our model. Lastly, TTX-producing or sequestering bacteria are a factor that may affect toxin presence in the pond; however, we do not have data directly pertaining to this variable. Control samples from the Redwood Grove Pond are meant to address this variable since the Redwood Grove Pond and Japanese Pool are expected to have bacteria but the Redwood Grove Pond does not have newts. However, the presence of specifically bacteria that interact with TTX has not been verified so there is still the possibility for bias.
+
+# Data
+
+There are two datasets used in this analysis.
+
+1. `newt-counts.csv` contains counts of adult newts, larvae, and egg masses observed at the Japanese Pool
+
+2. `ttx.csv` contains TTX concentrations in water samples from the Japanese Pool and Redwood Grove Pond
+
+Both the observational newt count data and the TTX concentration data were collected once every 3 weeks for a year, between April 2025 and April 2026. The Japanese Pool was divided into 4 quadrants to sample from. Visual newt surveys were performed for 10 minutes at each quadrant. Water was also sampled from each quadrant but only some of the quadrants' samples were analyzed for TTX due to resource constraints. This is unlikely to affect the results though because the constant moving of the water means that any toxin should be fairly evenly dispersed throughout the pond.
+
+## Data Visualizations
+
+Given this data, we can make some preliminary graphs to visualize the distribution of the data. Our main focus is the newt counts and TTX concentrations in the pond so we will plot those.
+
+```{r}
+# load packages
+library(tidyverse)
+
+# set graph theme
+theme_set(theme_bw())
+```
+
+```{r}
+# load data
+p_counts <- read_csv('output/counts_clean.csv')
+g_ttx <- read_csv('output/ttx_clean.csv')
+```
+
+```{r}
+# plot 1: newt counts
+p1 <- ggplot(p_counts, aes(x = date, y = count, color = life_stage, linetype = pond)) +
+    geom_line() +
+    labs(x = 'Date', y = 'Count', title = 'Newt Counts in Japanese Pool (JP) and Redwood Grove Pond (RGP)')
+p1
+```
+
+This graph shows the fluctuations in newt adult, larva, and egg mass presence from April 2025 to April 2026. The adult newt and egg mass population data matches what is expected from the literature-- the peak is between January and April. The peak for larva sightings is a few months later, between June and September. This likely because larvae are too small and well-camouflaged to be observed in the earlier months of the breeding season. The larva sightings drop to 0 around the winter time because all larvae have metamorphosed and left the pond by then. No newts were observed in the Redwood Grove control pond.
+
+```{r}
+# plot 2: ttx concentration
+p2 <- ggplot(g_ttx, aes(x = date, y = mean_ttx, color = pond)) +
+    geom_line(aes(y = ifelse(pond == 'RGP', mean_ttx + 0.0002, mean_ttx))) +
+    labs(x = 'Date', y = 'Mean Concentration TTX (μg/mL)', title = 'TTX Concentration in Japanese Pool (JP) and Redwood Grove Pond (RGP)')
+p2
+```
+
+Our second graph shows the TTX concentration averaged between pond quadrants from April 2025 to April 2026. The values seem to be 0 μg/mL for most of the year, but it jumps to around 0.06 μg/mL in April 2025 and 2026. This matches the spikes in our population data quite well! One caveat is that the limit of detection of the instrument used to measure TTX concentration is 0.05 μg/mL, so we expect the true values of toxin concentration to be above 0, but smaller than 0.05 μg/mL.
+
+# Model
+
+$H_0$: the slope is 0
+
+$H_A$: the slope not 0
+
+$$
+\begin{aligned}
+\text{TTX} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{Adults} + \beta_2 \text{Larvae} + \beta_3 \text{Egg Masses} + \beta_4 \text{SS}
+\end{aligned}
+$$
+
