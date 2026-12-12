@@ -88,16 +88,13 @@ p2
 
 Our second graph shows the TTX concentration averaged between pond quadrants from April 2025 to April 2026. The values seem to be 0 μg/mL for most of the year, but it jumps to around 0.06 μg/mL in April 2025 and 2026. This matches the spikes in our population data quite well! One caveat is that the limit of detection of the instrument used to measure TTX concentration is 0.05 μg/mL, so we expect the true values of toxin concentration to be above 0, but smaller than 0.05 μg/mL.
 
-# Model
+# Linear Regression Model
 
 $H_0$: the slope is 0
 
 $H_A$: the slope not 0
 
-$$
-\begin{aligned}
-\text{TTX} &\sim \text{Bernoulli}(p) \\
-\text{logit}(p) &= \beta_0 + \beta_1 \text{Adults} + \beta_2 \text{Larvae} + \beta_3 \text{Egg Masses} + \beta_4 \text{SS}
-\end{aligned}
-$$
+$$\begin{aligned}
+\text{TTX} = \beta_0 &+ \beta_1 \text{adults} + \beta_2 \text{larvae} + \beta_3 \text{egg masses} + \varepsilon
+\end{aligned}$$
 
