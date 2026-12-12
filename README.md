@@ -2,7 +2,7 @@
 
 ![California newts. Source: ABPosters](https://as1.ftcdn.net/v2/jpg/18/60/82/46/1000_F_1860824606_f2v1gHI0WMWcfdVms6aBpgF0Bj1EV7bK.jpg)
 
-[Blog post](https://cloover7.github.io/taricha-habitat-toxicity/reports/blog-post.html
+[Blog post](https://cloover7.github.io/taricha-habitat-toxicity/reports/blog-post.html)
 
 ## Purpose
 
