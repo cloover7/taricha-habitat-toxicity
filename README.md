@@ -1,6 +1,8 @@
 # Do Toxic Newts Mean a Toxic Environment?
 
-![California newt. Source: UC Botanical Garden at Berkeley](https://i.ytimg.com/vi/uH8je18twik/mqdefault.jpg)
+![California newts. Source: ABPosters]([https://i.ytimg.com/vi/uH8je18twik/mqdefault.jpg](https://www.abposters.com/courtship-of-california-newts-taricha-torosa-with-the-female-right-and-the-male-left-under-shallow-water-on-the-edge-of-a-small-pond-f1860824606?srsltid=AY6E961wC5PWibCHCklOeshZZ44QUHtObAzYZ8XHvRs4BbDmmcOGb2z7))
+
+[Blog post](https://cloover7.github.io/taricha-habitat-toxicity/reports/blog-post.html
 
 ## Purpose
 
