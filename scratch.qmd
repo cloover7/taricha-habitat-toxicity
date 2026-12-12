@@ -145,6 +145,18 @@ p2 <- ggplot(g_ttx, aes(x = date, y = mean_ttx, color = pond)) +
 p2
 ```
 
+```{r}
+p3 <- ggplot(counts_ttx, aes(x = egg_masses, y = ttx)) +
+    geom_line()
+p3
+```
+
+```{r}
+p4 <- ggplot(counts_ttx, aes(x = adults, y = ttx)) +
+    geom_line()
+p4
+```
+
 # model
 
 ```{r}
@@ -161,4 +173,59 @@ ttx_tobit <- tobit(ttx ~ adults + larvae + egg_masses, left = 0.05, right = Inf,
     subset = NULL, data = counts_ttx)
 
 summary(ttx_tobit)
+```
+
+## binomial model
+
+```{r}
+# convert ttx to 1 and 0
+b_counts_ttx <- counts_ttx |> 
+    mutate(ttx = ifelse(ttx > 0, 1, ttx))
+```
+
+```{r}
+ttx_glm <- glm(
+  ttx ~ adults + larvae + egg_masses,
+  family = binomial(link="logit"),
+  data = b_counts_ttx
+)
+summary(ttx_glm)
+```
+
+
+```{r}
+comb <- full_join(g_counts, ttx)
+```
+
+```{r}
+p5 <- ggplot(comb, aes(x = egg_masses, y = ttx)) +
+    geom_point()
+p5
+```
+
+```{r}
+p6 <- ggplot(comb, aes(x = adults, y = ttx)) +
+    geom_point()
+p6
+```
+
+# model graphing
+
+```{r}
+p7 <- ggplot(comb, aes(x = adults, y = ttx)) +
+    geom_point() +
+    geom_smooth(method = "glm", method.args = list(family = "binomial")) +
+    scale_y_continuous(limits = c(0, 0.2)) +
+    labs(x = 'Egg Mass Count', y = 'Probability of TTX detection', title = "Logistic Regression Model of Adult Newts' Affect on TTX Detection")
+p7
+```
+
+
+```{r}
+p8 <- ggplot(comb, aes(x = egg_masses, y = ttx)) +
+    geom_point() +
+    geom_smooth(method = "glm", method.args = list(family = "binomial")) +
+    scale_y_continuous(limits = c(0, 0.2)) +
+    labs(x = 'Egg Mass Count', y = 'Probability of TTX detection', title = "Logistic Regression Model of Egg Masses' Affect on TTX Detection")
+p8
 ```

@@ -92,3 +92,11 @@ write_csv(p_counts, 'output/counts_clean.csv')
 
 # add ttx data (for graph 2) to output folder
 write_csv(g_ttx, 'output/ttx_clean.csv')
+
+# convert ttx to 1 and 0
+b_counts_ttx <- counts_ttx |> 
+    mutate(ttx = ifelse(ttx > 0, 1, ttx))
+
+# add binomial counts + ttx data (for glm)
+write_csv(b_counts_ttx, 'output/b_counts_ttx.csv')
+

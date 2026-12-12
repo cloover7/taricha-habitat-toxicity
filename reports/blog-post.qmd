@@ -66,6 +66,8 @@ theme_set(theme_bw())
 # load data
 p_counts <- read_csv('output/counts_clean.csv')
 g_ttx <- read_csv('output/ttx_clean.csv')
+counts_ttx <- read_csv('output/combined_clean.csv')
+b_counts_ttx <- read_csv('output/b_counts_ttx.csv')
 ```
 
 ```{r}
@@ -88,13 +90,97 @@ p2
 
 Our second graph shows the TTX concentration averaged between pond quadrants from April 2025 to April 2026. The values seem to be 0 μg/mL for most of the year, but it jumps to around 0.06 μg/mL in April 2025 and 2026. This matches the spikes in our population data quite well! One caveat is that the limit of detection of the instrument used to measure TTX concentration is 0.05 μg/mL, so we expect the true values of toxin concentration to be above 0, but smaller than 0.05 μg/mL.
 
-# Linear Regression Model
+# Logistic Regression Model
 
-$H_0$: the slope is 0
+We use a logistic regression model, converting any presence of TTX to 1s and absence of TTX to 0s. This is to help combat the high rate of 0s in our response variable, TTX. Though the concentrations of samples with TTX present differered, it was only by about ± 0.015 μg/mL so it seemed like it would be a worthy tradeoff to squash them all into one value to help account for all the 0s. 
 
-$H_A$: the slope not 0
+## Hypotheses
 
-$$\begin{aligned}
-\text{TTX} = \beta_0 &+ \beta_1 \text{adults} + \beta_2 \text{larvae} + \beta_3 \text{egg masses} + \varepsilon
-\end{aligned}$$
+Our null hypothesis is that abundance of Pacific newts has no effect on the presence of tetrodotoxin in their aquatic habitat. 
 
+$H_0$: slope = 0
+
+Our alternative hypothesis is that abundance of Pacific newts has an effect on the presence of tetrodotoxin in their aquatic habitat. 
+
+$H_A$: slope != 0
+
+## Model & Interpretation
+
+In our logistic regression model, our predictors are the number of adults, larvae, and egg masses observed, and our response variable is the concentration of TTX found in the Japanese Pool.
+
+$$
+\begin{aligned}
+\text{TTX} &\sim \text{Bernoulli}(p) \\
+\text{logit}(p) &= \beta_0 + \beta_1 \text{adults} + \beta_2 \text{larvae} + \beta_3 \text{egg masses}
+\end{aligned}
+$$
+
+```{r}
+ttx_glm <- glm(
+  ttx ~ adults + larvae + egg_masses,
+  family = binomial(link="logit"),
+  data = b_counts_ttx
+)
+summary(ttx_glm)
+```
+
+Holding all other predictors constant, for every one newt increase in the number of adult newts, the log odds of TTX detection increases by about 0.054. This coefficient has a p value of 0.863, which is much larger than our cutoff of 0.05 so we fail to reject the null. 
+
+Holding all other predictors constant, for every one larva increase in the number of newt larvae, the log odds of TTX detection decreases by about 0.013. This coefficient has a p value of 0.466, which is larger than our cutoff of 0.05 so we fail to reject the null. It is also important to note that this variable is particularly biased because larvae are much more difficult to observe due to their small size and camouflage. Though all predictors are most likely undercounted, larvae are particularly undercounted.
+
+Holding all other predictors constant, for every one egg mass increase in the number of egg masses, the log odds of TTX detection increases by about 0.009. This coefficient has a p value of 0.340, which is larger than our cutoff of 0.05 so we fail to reject the null. The reason this coefficient is somewhat smaller than the others is likely in part due to the much larger scale of the egg mass counts, reaching past 400.
+
+Interestingly, though the results are not significant, it seems that egg mass count had the strongest association with log odds probability of TTX detection. This is reflective of how confident we are in the accuracy of the data collection. Egg masses are white and easy to spot in the water. 
+
+## Visualizing the Model
+
+Since all predictors for this model were continuous, we elected to create 3 separate graphs with each one showing the sole effect of one predictor. 
+
+```{r}
+# Adult graph
+p3 <- ggplot(b_counts_ttx, aes(x = adults, y = ttx)) +
+    geom_point(position = position_jitter(height = 0.02, width = 0), alpha = 0.5) +
+    geom_smooth(method = "glm", method.args = list(family = "binomial")) +
+    labs(x = 'Adult Newt Count', y = 'Probability of TTX detection', title = "Logistic Regression Model of Adult Newts' Affect on TTX Detection")
+p3
+```
+
+```{r}
+# Larva graph
+p4 <- ggplot(b_counts_ttx, aes(x = larvae, y = ttx)) +
+    geom_point(position = position_jitter(height = 0.02, width = 0), alpha = 0.5) +
+    geom_smooth(method = "glm", method.args = list(family = "binomial")) +
+    labs(x = 'Larva Count', y = 'Probability of TTX detection', title = "Logistic Regression Model of Larvae's Affect on TTX Detection")
+p4
+```
+
+```{r}
+# Egg mass graph
+p5 <- ggplot(b_counts_ttx, aes(x = egg_masses, y = ttx)) +
+    geom_point(position = position_jitter(height = 0.02, width = 0), alpha = 0.5) +
+    geom_smooth(method = "glm", method.args = list(family = "binomial")) +
+    labs(x = 'Egg Mass Count', y = 'Probability of TTX detection', title = "Logistic Regression Model of Egg Masses' Affect on TTX Detection")
+p5
+```
+
+_Note: jitter has been added because the egg mass and larva count data have many points overlapped on (0,0)._
+
+Comparing the three models, we can see that the adult and egg mass models both have fairly similar positive slopes. The larva model has a large concentration of 0% probability TTX detection values correlated with low larva sightings, but the two instances where TTX was detected also had very low larva sightings. This falls in line with our previous graphs of newt abundance over time though, since the larva counts were quite desynchronized from the adult and egg mass counts.
+
+Overall, the data was definitely thrown off by the small number of successful TTX detections. Perhaps with more sensitive equipment more non-zero TTX concentration values would be found. Additionally, there was significant bias in the data collection methodology. Visual surveys have significant limitations such as not being able to spot newts due to their camouflage, the constant change in foliage and therefore hiding locations, and even glare reflected off the water's surface. There is also the potential for great bias due to the factor of TTX-sequestering or producing bacteria that was not accounted for in this study. Perhaps there are TTX-sequestering bacteria that drive down the concentration of TTX in the water, even if newts are releasing it. Having data on whether any bacteria species that interact with TTX would be very helpful for this study.
+
+# Future Directions
+
+In addition to improvements in sampling methodology and equipment that would likely increase the accuracy of the data, future studies could focus on different study sites to increase chances of TTX detection. In California, there are many cow ponds that host Taricha newts. These ponds tend to dry up in the summer, which means that TTX concentrations in them may increase over time assuming that the toxin persists in the sediment. This also raises questions about whether the toxins in the pond affects the animals that drink from it any way. It may be present at levels insignificant to the average cow’s health, but significant to other smaller species. More work is needed to explore the ecological significance of TTX.
+
+# References
+
+Bucciarelli, G. M., and L. B. Kats. 2015. Effects of newt chemical cues on the distribution and foraging behavior of stream macroinvertebrates. Hydrobiologia 749:69–81.
+
+Bucciarelli, G. M., S. J. Smith, J. J. Choe, P. D. Shin, R. N. Fisher, and L. B. Kats. 2023. Native amphibian toxin reduces invasive crayfish feeding with potential benefits to stream biodiversity. BMC Ecology and Evolution 23:51.
+
+Gall, B. G., A. N. Stokes, J. J. Pett, K. L. Spivey, S. S. French, E. D. Brodie, and E. D. Brodie. 2014. Tetrodotoxin concentrations within a clutch and across embryonic development in eggs of the rough-skinned newts (Taricha granulosa). Toxicon: Official Journal of the International Society on Toxinology 90:249–254.
+
+Lago, J., L. P. Rodríguez, L. Blanco, J. M. Vieites, and A. G. Cabado. 2015. Tetrodotoxin, an Extremely Potent Marine Neurotoxin: Distribution, Toxicity, Origin and Therapeutical Uses. Marine Drugs 13:6384–6406.
+
+Zimmer, R. K., D. W. Schar, R. P. Ferrer, P. J. Krug, L. B. Kats, and W. C. Michel. 2006. The Scent of Danger: Tetrodotoxin (ttx) as an Olfactory Cue of Predation Risk. Ecological Monographs 76:585–600.
